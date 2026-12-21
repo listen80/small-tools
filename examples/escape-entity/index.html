@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unicode / HTML 实体互转</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>Unicode / HTML 实体</h1><span class="sub">转义与实体解码互转</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>原文 → 转义</h3>
+        <div class="row">
+          <label class="row">方式
+            <select id="mode" class="input">
+              <option value="html">HTML 实体</option>
+              <option value="unicode">Unicode 转义（\uXXXX）</option>
+            </select>
+          </label>
+          <label class="row"><input type="checkbox" id="nonAscii" checked /> 非 ASCII 也转义</label>
+        </div>
+        <textarea id="in" class="input mono" rows="6" style="margin-top:10px;" placeholder="输入原文…"></textarea>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-sm" data-action="encode" type="button">转义</button>
+          <button class="btn btn-sm" data-action="copy-out" type="button">复制结果</button>
+          <button class="btn btn-sm" data-action="sample" type="button">示例</button>
+          <button class="btn btn-sm" data-action="clear" type="button">清空</button>
+        </div>
+        <textarea id="out" class="input mono" rows="5" style="margin-top:10px;" readonly placeholder="转义结果"></textarea>
+      </div>
+      <div class="panel">
+        <h3>转义 → 原文</h3>
+        <textarea id="in2" class="input mono" rows="6" placeholder="输入 &#20013; / \u4E2D / &lt; 等…"></textarea>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-sm" data-action="decode" type="button">解码</button>
+          <button class="btn btn-sm" data-action="copy-out2" type="button">复制结果</button>
+        </div>
+        <textarea id="out2" class="input mono" rows="5" style="margin-top:10px;" readonly placeholder="解码结果"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, escapeHtml } from "../../assets/common.js";
+    initShell();
+
+    const NAMED = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'", nbsp: "\u00A0", copy: "©", reg: "®", hellip: "…", laquo: "«", raquo: "»" };
+
+    function encode(str) {
+      const mode = document.getElementById("mode").value;
+      const nonAscii = document.getElementById("nonAscii").checked;
+      if (mode === "unicode") {
+        return [...str].map((ch) => {
+          const code = ch.codePointAt(0);
+          return code > 127 ? "\\u" + code.toString(16).padStart(4, "0") : ch;
+        }).join("");
+      }
+      let s = escapeHtml(str);
+      if (nonAscii) s = s.replace(/[^\x00-\x7F]/g, (c) => "&#" + c.codePointAt(0) + ";");
+      return s;
+    }
+
+    function decode(str) {
+      return str
+        .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+        .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/&([a-zA-Z]+);/g, (_, n) => NAMED[n] || "&" + n + ";");
+    }
+
+    document.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.action;
+        if (act === "encode") document.getElementById("out").value = encode(document.getElementById("in").value);
+        else if (act === "decode") document.getElementById("out2").value = decode(document.getElementById("in2").value);
+        else if (act === "copy-out") copyText(document.getElementById("out").value);
+        else if (act === "copy-out2") copyText(document.getElementById("out2").value);
+        else if (act === "sample") {
+          document.getElementById("in").value = '<div title="中文">你好，世界！</div>';
+          document.getElementById("in2").value = "&lt;div&gt;你好，&#20013;&#22269;\\u4E16\\u754C&lt;/div&gt;";
+        } else if (act === "clear") {
+          ["in", "out", "in2", "out2"].forEach((id) => (document.getElementById(id).value = ""));
+        }
+      });
+    });
+  </script>
+</body>
+</html>

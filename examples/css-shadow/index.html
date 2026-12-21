@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS 阴影 / 渐变</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>CSS 阴影 / 渐变</h1><span class="sub">实时预览，复制 CSS</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="shadow" type="button">阴影</button>
+      <button class="tab" data-tab="gradient" type="button">渐变</button>
+    </div>
+
+    <div class="tool-layout">
+      <!-- 阴影 -->
+      <div id="pane-shadow">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>参数</h3>
+            <div class="form-row"><label>偏移 X</label><input id="shX" class="input mono" type="number" value="4" /></div>
+            <div class="form-row"><label>偏移 Y</label><input id="shY" class="input mono" type="number" value="4" /></div>
+            <div class="form-row"><label>模糊半径</label><input id="shBlur" class="input mono" type="number" value="12" /></div>
+            <div class="form-row"><label>扩展半径</label><input id="shSpread" class="input mono" type="number" value="0" /></div>
+            <div class="form-row"><label>颜色</label><input id="shColor" class="input" type="color" value="#1f2937" /></div>
+            <label class="row"><input type="checkbox" id="shInset" /> 内阴影 inset</label>
+          </div>
+          <div class="panel">
+            <h3>预览与 CSS</h3>
+            <div id="shPreview" style="height:140px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;margin-bottom:12px;">预览块</div>
+            <div id="shCss" class="result-box mono" style="min-height:60px;"></div>
+            <div class="toolbar" style="margin-top:10px;">
+              <button id="shCopy" class="btn btn-sm" type="button">复制 CSS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 渐变 -->
+      <div id="pane-gradient" hidden>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>参数</h3>
+            <div class="form-row">
+              <label>方向</label>
+              <select id="grDir" class="input">
+                <option value="90deg">从左到右</option>
+                <option value="180deg">从上到下</option>
+                <option value="135deg">左上到右下（135°）</option>
+                <option value="0deg">从下到上</option>
+                <option value="270deg">从右到左</option>
+              </select>
+            </div>
+            <div class="form-row"><label>起始色</label><input id="grC1" class="input" type="color" value="#1976d2" /></div>
+            <div class="form-row"><label>结束色</label><input id="grC2" class="input" type="color" value="#7c3aed" /></div>
+          </div>
+          <div class="panel">
+            <h3>预览与 CSS</h3>
+            <div id="grPreview" style="height:140px;border-radius:12px;margin-bottom:12px;"></div>
+            <div id="grCss" class="result-box mono" style="min-height:60px;"></div>
+            <div class="toolbar" style="margin-top:10px;">
+              <button id="grCopy" class="btn btn-sm" type="button">复制 CSS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText } from "../../assets/common.js";
+    initShell();
+
+    // Tab 切换
+    const panes = { shadow: document.getElementById("pane-shadow"), gradient: document.getElementById("pane-gradient") };
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        Object.entries(panes).forEach(([k, el]) => (el.hidden = k !== tab.dataset.tab));
+      });
+    });
+
+    // 阴影
+    function renderShadow() {
+      const x = +document.getElementById("shX").value || 0;
+      const y = +document.getElementById("shY").value || 0;
+      const blur = +document.getElementById("shBlur").value || 0;
+      const spread = +document.getElementById("shSpread").value || 0;
+      const color = document.getElementById("shColor").value;
+      const inset = document.getElementById("shInset").checked ? "inset " : "";
+      const css = `box-shadow: ${inset}${x}px ${y}px ${blur}px ${spread}px ${color};`;
+      document.getElementById("shPreview").style.boxShadow = css.replace("box-shadow:", "").replace(";", "");
+      document.getElementById("shCss").textContent = css;
+    }
+    ["shX", "shY", "shBlur", "shSpread", "shColor"].forEach((id) => document.getElementById(id).addEventListener("input", renderShadow));
+    document.getElementById("shInset").addEventListener("change", renderShadow);
+    document.getElementById("shCopy").onclick = () => copyText(document.getElementById("shCss").textContent);
+
+    // 渐变
+    function renderGradient() {
+      const dir = document.getElementById("grDir").value;
+      const c1 = document.getElementById("grC1").value;
+      const c2 = document.getElementById("grC2").value;
+      const css = `background: linear-gradient(${dir}, ${c1}, ${c2});`;
+      document.getElementById("grPreview").style.background = `linear-gradient(${dir}, ${c1}, ${c2})`;
+      document.getElementById("grCss").textContent = css;
+    }
+    ["grDir", "grC1", "grC2"].forEach((id) => document.getElementById(id).addEventListener("input", renderGradient));
+    document.getElementById("grCopy").onclick = () => copyText(document.getElementById("grCss").textContent);
+
+    renderShadow();
+    renderGradient();
+  </script>
+</body>
+</html>

@@ -20,12 +20,15 @@
 | 简繁转换 | `examples/simple_trandition/` | 简体 / 繁体 / 个性繁体互转 |
 | 字数统计 | `examples/text-count/` | 字符、词数、行数、字节与阅读时长 |
 | 命名风格互转 | `examples/naming-case/` | 驼峰、Pascal、下划线、短横线、常量互转 |
+| 文本去重排序 | `examples/dedup-sort/` | 按行去重、排序，清理空行与多余空格 |
 
 ### 编码转换
 
 | 工具 | 入口 | 说明 |
 | --- | --- | --- |
 | URL 编解码 | `examples/url-code/` | URL 参数编码与解码互转 |
+| Unicode/HTML 实体 | `examples/escape-entity/` | Unicode 转义与 HTML 实体互转 |
+| 哈希生成 | `examples/hash/` | SHA-1 / SHA-256 / SHA-512 哈希计算 |
 | Base64 工具 | `examples/base64.html` | 图片转 Base64，文本 Base64 互转 |
 | 进制转换 | `examples/number-base/` | 二 / 八 / 十 / 十六进制互转 |
 | 时间戳互转 | `examples/timestamp/` | 时间戳与日期时间互转 |
@@ -44,12 +47,17 @@
 | 工具 | 入口 | 说明 |
 | --- | --- | --- |
 | 贷款计算 | `examples/loan.html` | 等额本息 / 等额本金月供与利息 |
+| 单位换算 | `examples/unit-convert/` | 长度、重量、面积、温度、体积换算 |
+| 金额格式化 | `examples/money-format/` | 千分位、小数位与人民币大写 |
 
 ### 开发辅助
 
 | 工具 | 入口 | 说明 |
 | --- | --- | --- |
 | JSON 格式化 | `examples/json-format/` | 格式化、压缩与校验 |
+| 正则测试器 | `examples/regex-tester/` | 实时匹配高亮、分组捕获与替换预览 |
+| CSS 阴影/渐变 | `examples/css-shadow/` | 实时预览阴影与渐变并复制 CSS |
+| 取色器 | `examples/color-picker/` | 调色板取色，HEX/RGB/HSL 一键复制 |
 
 ### 查询参考
 

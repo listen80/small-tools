@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>金额格式化</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>金额格式化</h1><span class="sub">千分位、小数位与人民币大写</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <h3>金额</h3>
+        <div class="row">
+          <input id="input" class="input mono" placeholder="如 1234567.89" />
+          <label class="row">小数位
+            <select id="decimals" class="input">
+              <option value="0">0</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+          </label>
+          <label class="row"><input type="checkbox" id="thousand" checked /> 千分位</label>
+        </div>
+        <div class="toolbar" style="margin-top:10px;">
+          <button id="copy" class="btn btn-sm" type="button">复制格式化金额</button>
+          <button id="copyUpper" class="btn btn-sm" type="button">复制大写</button>
+          <button id="sample" class="btn btn-sm" type="button">示例</button>
+          <button id="clear" class="btn btn-sm" type="button">清空</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>格式化数字</h3>
+          <div id="numOut" class="result-box mono" style="min-height:60px;">—</div>
+        </div>
+        <div class="panel">
+          <h3>人民币大写</h3>
+          <div id="upperOut" class="result-box" style="min-height:60px;">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, debounce, toast } from "../../assets/common.js";
+    initShell();
+
+    const input = document.getElementById("input");
+    const numOut = document.getElementById("numOut");
+    const upperOut = document.getElementById("upperOut");
+
+    function rmbUpper(n) {
+      if (n === 0) return "零元整";
+      const fraction = ["角", "分"];
+      const digit = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+      const unit = [["元", "万", "亿"], ["", "拾", "佰", "仟"]];
+      const head = n < 0 ? "负" : "";
+      n = Math.abs(n);
+
+      let s = "";
+      for (let i = 0; i < fraction.length; i++) {
+        s += digit[Math.floor(n * 10 * Math.pow(10, i)) % 10] + fraction[i];
+      }
+      s = s.replace(/零(角|分)/g, "零").replace(/零+/g, "零");
+
+      let intn = Math.floor(n);
+      if (intn > 0) {
+        let p = "";
+        for (let i = 0; i < unit[0].length && intn > 0; i++) {
+          let q = "";
+          for (let j = 0; j < unit[1].length && intn > 0; j++) {
+            q = digit[intn % 10] + unit[1][j] + q;
+            intn = Math.floor(intn / 10);
+          }
+          p = q + unit[0][i] + p;
+        }
+        s = p + (s === "零" ? "整" : s);
+      }
+      return head + s.replace(/零+/g, "零").replace(/零元/, "元");
+    }
+
+    function run() {
+      const raw = input.value.trim().replace(/[,\s¥￥]/g, "");
+      if (!raw) { numOut.textContent = "—"; upperOut.textContent = "—"; return; }
+      const n = parseFloat(raw);
+      if (isNaN(n)) { numOut.textContent = "不是有效数字"; upperOut.textContent = "—"; return; }
+
+      const dec = parseInt(document.getElementById("decimals").value, 10);
+      const useThousand = document.getElementById("thousand").checked;
+      const fixed = n.toFixed(dec);
+      numOut.textContent = useThousand
+        ? Number(fixed).toLocaleString("zh-CN", { minimumFractionDigits: dec, maximumFractionDigits: dec })
+        : fixed;
+      upperOut.textContent = rmbUpper(n);
+    }
+
+    input.addEventListener("input", debounce(run, 120));
+    document.getElementById("decimals").addEventListener("change", run);
+    document.getElementById("thousand").addEventListener("change", run);
+    document.getElementById("copy").onclick = () => copyText(numOut.textContent);
+    document.getElementById("copyUpper").onclick = () => copyText(upperOut.textContent);
+    document.getElementById("sample").onclick = () => { input.value = "1234567.89"; run(); };
+    document.getElementById("clear").onclick = () => { input.value = ""; run(); };
+    run();
+  </script>
+</body>
+</html>

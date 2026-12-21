@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>哈希生成</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>哈希生成</h1><span class="sub">SHA-1 / SHA-256 / SHA-512，UTF-8 编码</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <h3>原文</h3>
+        <textarea id="input" class="input mono" rows="6" placeholder="输入需要计算哈希的文本…"></textarea>
+        <div class="toolbar" style="margin-top:10px;">
+          <label class="row">算法
+            <select id="algo" class="input">
+              <option value="SHA-1">SHA-1</option>
+              <option value="SHA-256" selected>SHA-256</option>
+              <option value="SHA-512">SHA-512</option>
+            </select>
+          </label>
+          <span class="spacer"></span>
+          <button id="copy" class="btn btn-sm" type="button">复制哈希</button>
+          <button id="clear" class="btn btn-sm" type="button">清空</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>哈希结果（十六进制）</h3>
+        <div id="out" class="result-box mono" style="min-height:60px;">结果</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, debounce, toast } from "../../assets/common.js";
+    initShell();
+
+    const input = document.getElementById("input");
+    const algo = document.getElementById("algo");
+    const out = document.getElementById("out");
+
+    async function run() {
+      const text = input.value;
+      if (!text) { out.textContent = "结果"; return; }
+      if (!crypto.subtle) { toast("当前环境不支持 crypto.subtle（需 HTTPS 或 localhost）"); return; }
+      try {
+        const buf = await crypto.subtle.digest(algo.value, new TextEncoder().encode(text));
+        out.textContent = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch (e) {
+        out.textContent = "计算失败：" + e.message;
+      }
+    }
+
+    input.addEventListener("input", debounce(run, 150));
+    algo.addEventListener("change", run);
+    document.getElementById("copy").onclick = () => copyText(out.textContent);
+    document.getElementById("clear").onclick = () => { input.value = ""; out.textContent = "结果"; };
+    run();
+  </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>正则测试器</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>正则测试器</h1><span class="sub">实时匹配高亮、分组捕获与替换预览</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <h3>正则表达式</h3>
+        <div class="row">
+          <input id="pattern" class="input mono" placeholder="如 (\w+)@(\w+)\.com" />
+          <label class="row"><input type="checkbox" id="flagG" checked /> g 全局</label>
+          <label class="row"><input type="checkbox" id="flagI" /> i 忽略大小写</label>
+          <label class="row"><input type="checkbox" id="flagM" /> m 多行</label>
+          <label class="row"><input type="checkbox" id="flagS" /> s 点匹配换行</label>
+          <label class="row"><input type="checkbox" id="flagU" /> u Unicode</label>
+        </div>
+        <div class="form-row" style="margin-top:12px;">
+          <label>替换模板</label>
+          <input id="replacement" class="input mono" placeholder="可用 $1 $2 引用分组，留空则不替换" />
+        </div>
+        <p id="error" class="muted" style="color:var(--danger);"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>测试文本</h3>
+          <textarea id="text" class="input mono" rows="14" placeholder="粘贴待测试文本…"></textarea>
+        </div>
+        <div class="panel">
+          <h3>匹配结果</h3>
+          <div id="highlight" class="result-box" style="min-height:120px;font-family:inherit;white-space:pre-wrap;"></div>
+          <div class="stats" style="margin-top:10px;">
+            <div class="stat">匹配数<br><b id="sCount">0</b></div>
+          </div>
+          <h3 style="margin-top:14px;">替换预览</h3>
+          <div id="replaced" class="result-box" style="min-height:80px;font-family:inherit;white-space:pre-wrap;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, escapeHtml, debounce } from "../../assets/common.js";
+    initShell();
+
+    const pattern = document.getElementById("pattern");
+    const replacement = document.getElementById("replacement");
+    const text = document.getElementById("text");
+    const highlight = document.getElementById("highlight");
+    const replaced = document.getElementById("replaced");
+    const error = document.getElementById("error");
+
+    function flags() {
+      return ["g", "i", "m", "s", "u"].filter((f) =>
+        document.getElementById("flag" + f.toUpperCase()).checked
+      ).join("");
+    }
+
+    function run() {
+      error.textContent = "";
+      highlight.innerHTML = "";
+      replaced.textContent = "";
+      document.getElementById("sCount").textContent = "0";
+
+      const src = pattern.value;
+      if (!src) { highlight.textContent = "输入正则后在此高亮匹配项"; return; }
+
+      let re;
+      try {
+        re = new RegExp(src, flags().includes("g") ? flags() : flags() + "g");
+      } catch (e) {
+        error.textContent = "正则错误：" + e.message;
+        return;
+      }
+
+      const content = text.value;
+      if (!content) { highlight.textContent = "在左侧输入测试文本"; return; }
+
+      const matches = [...content.matchAll(re)];
+      document.getElementById("sCount").textContent = matches.length;
+
+      // 高亮：按匹配位置拼接转义后的 HTML
+      let html = "", last = 0;
+      matches.forEach((m) => {
+        const [match] = m;
+        html += escapeHtml(content.slice(last, m.index));
+        html += `<mark>${escapeHtml(match)}</mark>`;
+        last = m.index + match.length;
+      });
+      html += escapeHtml(content.slice(last));
+      highlight.innerHTML = html || escapeHtml(content);
+
+      if (replacement.value) {
+        try { replaced.textContent = content.replace(re, replacement.value); }
+        catch (e) { replaced.textContent = "替换失败：" + e.message; }
+      } else {
+        replaced.textContent = "填写替换模板后预览替换结果";
+      }
+    }
+
+    [pattern, replacement, text].forEach((el) => el.addEventListener("input", debounce(run, 150)));
+    document.querySelectorAll('input[type="checkbox"]').forEach((el) => el.addEventListener("change", run));
+    run();
+  </script>
+</body>
+</html>

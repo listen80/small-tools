@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文本去重排序</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>文本去重排序</h1><span class="sub">按行去重、排序，清理空行与多余空格</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <h3>处理选项</h3>
+        <div class="row">
+          <label class="row"><input type="checkbox" id="optTrim" checked /> 去除行首尾空格</label>
+          <label class="row"><input type="checkbox" id="optBlank" checked /> 清理空行</label>
+          <label class="row"><input type="checkbox" id="optDedup" checked /> 相邻/全局去重</label>
+          <label class="row">排序
+            <select id="sortMode" class="input">
+              <option value="none">不排序</option>
+              <option value="asc">字典序升序</option>
+              <option value="desc">字典序降序</option>
+              <option value="len">按长度升序</option>
+            </select>
+          </label>
+        </div>
+        <div class="toolbar" style="margin-top:12px;">
+          <button id="run" class="btn btn-sm btn-primary" type="button">处理</button>
+          <button id="copy" class="btn btn-sm" type="button">复制结果</button>
+          <button id="sample" class="btn btn-sm" type="button">示例</button>
+          <button id="clear" class="btn btn-sm" type="button">清空</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>原始文本</h3>
+          <textarea id="input" class="input mono" rows="14" placeholder="每行一条文本…"></textarea>
+        </div>
+        <div class="panel">
+          <h3>处理结果</h3>
+          <textarea id="output" class="input mono" rows="14" readonly placeholder="结果…"></textarea>
+          <div class="stats" style="margin-top:10px;">
+            <div class="stat">原始行数<br><b id="sIn">0</b></div>
+            <div class="stat">结果行数<br><b id="sOut">0</b></div>
+            <div class="stat">移除条目<br><b id="sDrop">0</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, debounce } from "../../assets/common.js";
+    initShell();
+
+    const input = document.getElementById("input");
+    const output = document.getElementById("output");
+
+    function process() {
+      let lines = input.value.split("\n");
+      if (document.getElementById("optTrim").checked) lines = lines.map((l) => l.trim());
+      if (document.getElementById("optBlank").checked) lines = lines.filter((l) => l !== "");
+      if (document.getElementById("optDedup").checked) lines = [...new Set(lines)];
+
+      const mode = document.getElementById("sortMode").value;
+      if (mode === "asc") lines.sort((a, b) => a.localeCompare(b, "zh-Hans-CN"));
+      else if (mode === "desc") lines.sort((a, b) => b.localeCompare(a, "zh-Hans-CN"));
+      else if (mode === "len") lines.sort((a, b) => a.length - b.length);
+
+      output.value = lines.join("\n");
+      const inN = input.value === "" ? 0 : input.value.split("\n").length;
+      document.getElementById("sIn").textContent = inN;
+      document.getElementById("sOut").textContent = lines.length;
+      document.getElementById("sDrop").textContent = Math.max(0, inN - lines.length);
+    }
+
+    document.getElementById("run").onclick = process;
+    document.getElementById("copy").onclick = () => copyText(output.value);
+    document.getElementById("sample").onclick = () => {
+      input.value = "苹果\n香蕉\n苹果\n  橙子  \n\n香蕉\n苹果梨\n樱桃\n香蕉";
+      process();
+    };
+    document.getElementById("clear").onclick = () => { input.value = ""; output.value = ""; process(); };
+    input.addEventListener("input", debounce(process, 150));
+    process();
+  </script>
+</body>
+</html>
