@@ -47,8 +47,7 @@ export async function copyText(text) {
 /* 暗色模式：跟随系统 + 手动切换，写入 localStorage */
 function initTheme() {
   const saved = localStorage.getItem("tool-theme");
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const theme = saved || (prefersDark ? "dark" : "light");
+  const theme = saved || "dark";
   applyTheme(theme);
 
   const btn = $("#themeBtn");
@@ -68,8 +67,19 @@ function applyTheme(theme) {
 }
 
 /* 工具页壳：返回首页链接、主题按钮 */
+/* 注入站点图标（SVG 数据 URI），避免全站 favicon 404 */
+function initFavicon() {
+  if (document.querySelector("link[rel='icon']")) return;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b1120'/><path d='M9 12h14M9 16h14M9 20h9' stroke='%2322d3ee' stroke-width='2.5' stroke-linecap='round'/></svg>`;
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.href = "data:image/svg+xml," + svg;
+  document.head.appendChild(link);
+}
+
 export function initShell() {
   initTheme();
+  initFavicon();
 }
 
 /* 绑定面板内所有 [data-copy] 元素：复制其 data-copy 或对应结果值 */
