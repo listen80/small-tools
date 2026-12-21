@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>进制转换</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>进制转换</h1><span class="sub">二 / 八 / 十 / 十六进制互转</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <div class="form-row">
+          <label>二进制</label>
+          <input class="input mono" data-base="2" placeholder="010101" />
+        </div>
+        <div class="form-row">
+          <label>八进制</label>
+          <input class="input mono" data-base="8" placeholder="777" />
+        </div>
+        <div class="form-row">
+          <label>十进制</label>
+          <input class="input mono" data-base="10" placeholder="1024" />
+        </div>
+        <div class="form-row">
+          <label>十六进制</label>
+          <input class="input mono" data-base="16" placeholder="FF" />
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-sm" id="clear" type="button">清空</button>
+        </div>
+        <p class="muted" id="tip" style="margin-top:6px;">在任意一栏输入，其余自动换算（支持非负整数）</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, debounce } from "../../assets/common.js";
+    initShell();
+
+    const inputs = [...document.querySelectorAll("[data-base]")];
+    const tip = document.getElementById("tip");
+
+    function convert(source) {
+      const base = parseInt(source.dataset.base, 10);
+      const raw = source.value.trim().replace(/^0[xXbB]?/, "");
+      if (!raw) { inputs.forEach((i) => { if (i !== source) i.value = ""; }); tip.textContent = "在任意一栏输入，其余自动换算（支持非负整数）"; return; }
+      const dec = parseInt(raw, base);
+      if (isNaN(dec) || !/^[0-9a-fA-F]+$/.test(raw)) { tip.textContent = "当前输入不是合法的 " + base + " 进制数字"; return; }
+      inputs.forEach((i) => {
+        if (i !== source) i.value = dec.toString(parseInt(i.dataset.base, 10));
+      });
+      tip.textContent = "十进制值：" + dec;
+    }
+
+    inputs.forEach((el) => el.addEventListener("input", debounce(() => convert(el), 100)));
+    document.getElementById("clear").onclick = () => {
+      inputs.forEach((i) => (i.value = ""));
+      tip.textContent = "在任意一栏输入，其余自动换算（支持非负整数）";
+    };
+  </script>
+</body>
+</html>

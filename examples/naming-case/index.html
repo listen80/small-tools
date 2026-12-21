@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>命名风格互转</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>命名风格互转</h1><span class="sub">驼峰 / Pascal / 下划线 / 短横线 / 常量</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <h3>输入标识符</h3>
+        <textarea id="input" class="input mono" rows="3" placeholder="如 userName / user_name / user-name"></textarea>
+      </div>
+      <div class="grid-2" id="outputs"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, escapeHtml } from "../../assets/common.js";
+    initShell();
+
+    const input = document.getElementById("input");
+    const outputBox = document.getElementById("outputs");
+
+    function tokens(str) {
+      return str
+        .replace(/[^a-zA-Z0-9]+/g, " ")
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+    const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+
+    const MODES = {
+      "camelCase": (t) => t.map((w, i) => (i === 0 ? w.toLowerCase() : cap(w))).join(""),
+      "PascalCase": (t) => t.map(cap).join(""),
+      "snake_case": (t) => t.map((w) => w.toLowerCase()).join("_"),
+      "kebab-case": (t) => t.map((w) => w.toLowerCase()).join("-"),
+      "CONSTANT_CASE": (t) => t.map((w) => w.toUpperCase()).join("_"),
+    };
+
+    function render() {
+      const t = tokens(input.value);
+      outputBox.innerHTML = Object.entries(MODES).map(([label, fn]) => {
+        const value = t.length ? fn(t) : "";
+        return `
+          <div class="panel">
+            <h3>${label}</h3>
+            <textarea class="input mono" readonly rows="2" data-value="${escapeHtml(value)}">${escapeHtml(value)}</textarea>
+            <div class="toolbar" style="margin-top:10px;">
+              <button class="btn btn-sm" data-copy="${escapeHtml(value)}" type="button">复制</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    outputBox.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy]");
+      if (btn) copyText(btn.dataset.copy);
+    });
+
+    input.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>

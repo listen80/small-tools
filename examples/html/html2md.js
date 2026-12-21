@@ -14,9 +14,6 @@ function html2md(htmlData) {
     aContent = new Array  // a标签数据
     let pureHtml = htmlData
 
-    // 源代码
-    console.log("转换前的源码：" + pureHtml)
-
     // 函数：删去html标签
     function clearHtmlTag(sourceData = '') {
         return sourceData.replace(/\<[\s\S]*?\>/g, '')

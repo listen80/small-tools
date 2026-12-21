@@ -1,257 +1,62 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Md预览</title>
-    <style>
-        body {
-            margin: 0;
-        }
-
-        #content {
-            height: 100vh;
-            width: 100%;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-        }
-
-        #content>div {
-            border: 1px dashed lime;
-            border-radius: 8px;
-            padding: 10px;
-            height: 95%;
-            width: 45%;
-            box-sizing: border-box;
-        }
-
-        #content pre {
-            margin-left: auto;
-            margin-right: auto;
-            padding-top: 10px;
-            padding-bottom: 10px;
-            padding-left: 0.7rem;
-            padding-right: 0.7rem;
-            line-height: 1.2;
-            overflow-x: hidden;
-
-            color: #FFF;
-
-            background: #111;
-            border-radius: 5px;
-        }
-
-        #content code {
-            color: #a6e22e;
-            font-size: 0.7rem;
-            font-weight: normal;
-            font-family: Consolas, "Courier New", Courier, FreeMono, monospace;
-
-            background: #111;
-            border-radius: 2px;
-        }
-
-        #content p code,
-        #content li>code,
-        #content h2>code,
-        #content h3>code {
-            padding-left: 3px;
-            padding-right: 3px;
-            color: #c7254e;
-            background: #f9f2f4;
-        }
-
-        #content h2 {
-            margin-top: 50px;
-            margin-bottom: 0px;
-
-            padding-top: 20px;
-            padding-bottom: 0px;
-
-            font-size: 18px;
-            text-align: left;
-
-            border-top: 2px solid #666;
-
-            counter-increment: section;
-        }
-
-        #content h2:before {
-            content: counter(section) ". ";
-        }
-
-        #content h3 {
-            margin-top: 50px;
-            margin-bottom: 0px;
-
-            padding-top: 20px;
-            padding-bottom: 0px;
-
-            text-align: left;
-            border-top: 1px dotted #777;
-        }
-
-        #content h2:hover,
-        #content h3:hover {
-            color: #ED1C24;
-        }
-
-        #content img {
-            max-width: 100%;
-        }
-
-        #content ul {
-            display: block;
-            list-style-type: none;
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem;
-        }
-
-        #content ol {
-            display: block;
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem;
-        }
-
-
-        #content ul li:before {
-            /* a hack to have dashes as a list style */
-            content: "-";
-            position: relative;
-            left: -5px;
-        }
-
-        #content ul li,
-        #content ol li {
-            text-indent: -5px;
-            /* to compensate for the padding for the dash */
-            font-size: 0.8rem;
-        }
-
-        #content ul li.link,
-        #content ol li.link {
-            color: #2980b9;
-            text-decoration: none;
-            font-size: 0.7rem;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        #content a:link,
-        #content a:visited {
-            color: #4682BE;
-            text-decoration: none;
-        }
-
-        #content .content-toc {
-            background: #bdc3c7;
-            border-radius: 5px;
-        }
-
-        #content table {
-            display: block;
-            width: 100%;
-            overflow: auto;
-            word-break: normal;
-            word-break: keep-all
-        }
-
-        #content table th {
-            font-weight: bold
-        }
-
-        #content table th,
-        #content table td {
-            padding: 6px 13px;
-            border: 1px solid #ddd
-        }
-
-        #content table tr {
-            background-color: #fff;
-            border-top: 1px solid #ccc
-        }
-
-        #content table tr:nth-child(2n) {
-            background-color: #f8f8f8
-        }
-
-        #input {
-            height: 100%;
-            width: 100%;
-            resize: none;
-            padding: 0;
-            border: none;
-            outline: none;
-        }
-
-        #out {
-            overflow: auto;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown 预览</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
 </head>
-
 <body>
-    <div id="content">
-        <div><textarea id="input" cols="30" rows="10"></textarea></div>
-        <div id="out"></div>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>Markdown 预览</h1><span class="sub">左侧编辑，右侧实时预览</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
     </div>
-    <link rel="stylesheet" href="https://cdn.bootcss.com/highlight.js/9.15.8/styles/monokai-sublime.min.css">
-    <script src="https://cdn.bootcss.com/marked/0.7.0/marked.min.js"></script>
-    <script src="https://cdn.bootcss.com/highlight.js/9.15.8/highlight.min.js"></script>
-    <script>
 
-        var input = document.querySelector('#input')
-        input.onkeyup = function () {
-            render(this.value)
-        }
+    <div class="tool-layout">
+      <div class="toolbar">
+        <button class="btn btn-sm" id="copySrc" type="button">复制源码</button>
+        <button class="btn btn-sm" id="clear" type="button">清空</button>
+        <button class="btn btn-sm" id="sample" type="button">示例</button>
+        <span class="spacer"></span>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Markdown 源码</h3>
+          <textarea id="input" class="input mono" rows="18" placeholder="在此输入 Markdown…"></textarea>
+        </div>
+        <div class="panel">
+          <h3>预览</h3>
+          <div id="out" class="result-box" style="font-family:inherit;white-space:normal;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        input.ondragover = function (e) {
-            e.preventDefault()
-        }
-        input.ondrop = function (e) {
-            e.preventDefault()
-            var file = e.dataTransfer.files[0]
-            loadFile(file)
-        }
+  <script type="module">
+    import { initShell, copyText, toast, debounce, escapeHtml } from "../../assets/common.js";
+    initShell();
 
-        function render(md) {
-            localStorage.setItem('md', md)
-            input.value = md
-            out.innerHTML = marked(md)
-            document.querySelectorAll('pre').forEach(function (el) {
-                hljs.highlightBlock(el)
-            })
-        }
+    const input = document.getElementById("input");
+    const out = document.getElementById("out");
+    const SAMPLE = "# 标题示例\n\n> 这是一段引用文字。\n\n- 列表项一\n- 列表项二\n\n**加粗**、*斜体*、`行内代码`\n\n```js\nconsole.log('hello')\n```\n\n| 列 A | 列 B |\n| --- | --- |\n| 1 | 2 |";
 
-        var md = localStorage.getItem('md') || '# hello'
-        if (md) {
-            render(md)
-        }
+    function render() {
+      const md = input.value;
+      localStorage.setItem("tool-md", md);
+      out.innerHTML = marked.parse(md || "");
+    }
 
-        function loadFile(file, fn) {
-            if (file) {
-                var reader = new FileReader()
-                reader.onload = function (e) {
-                    render(e.target.result)
-                }
-                reader.readAsText(file)
-            }
-        }
+    input.addEventListener("input", debounce(render));
 
-        input.oncontextmenu = function () {
-            var input = document.createElement('input')
-            input.type = "file"
-            input.accept = "image/gif, image/jpeg, image/png"
-            input.onchange = function (e) {
-                loadFile(this.files[0])
-            }
-            input.click()
-            return false
-        }
-    </script>
+    document.getElementById("copySrc").onclick = () => copyText(input.value);
+    document.getElementById("clear").onclick = () => { input.value = ""; render(); };
+    document.getElementById("sample").onclick = () => { input.value = SAMPLE; render(); };
+
+    input.value = localStorage.getItem("tool-md") || SAMPLE;
+    render();
+  </script>
 </body>
-
 </html>

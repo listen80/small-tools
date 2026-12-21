@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON 格式化</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>JSON 格式化</h1><span class="sub">格式化、压缩与校验</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="toolbar">
+        <button class="btn btn-sm" data-mode="2" type="button">格式化（2 空格）</button>
+        <button class="btn btn-sm" data-mode="4" type="button">格式化（4 空格）</button>
+        <button class="btn btn-sm" data-mode="min" type="button">压缩</button>
+        <button class="btn btn-sm" data-mode="validate" type="button">校验</button>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" id="sample" type="button">示例</button>
+        <button class="btn btn-sm" id="copy" type="button">复制结果</button>
+        <button class="btn btn-sm" id="clear" type="button">清空</button>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>输入</h3>
+          <textarea id="input" class="input mono" rows="16" placeholder='{"name":"listen80","tags":["tool","web"]}'></textarea>
+        </div>
+        <div class="panel">
+          <h3>输出</h3>
+          <textarea id="output" class="input mono" rows="16" readonly placeholder="结果…"></textarea>
+          <p id="msg" class="muted" style="margin-top:8px;"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, toast } from "../../assets/common.js";
+    initShell();
+
+    const input = document.getElementById("input");
+    const output = document.getElementById("output");
+    const msg = document.getElementById("msg");
+
+    function parse() {
+      try {
+        msg.textContent = "✓ JSON 合法";
+        msg.style.color = "var(--success)";
+        return JSON.parse(input.value);
+      } catch (err) {
+        msg.textContent = "✗ 解析失败：" + err.message;
+        msg.style.color = "var(--danger)";
+        return undefined;
+      }
+    }
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.mode;
+        const data = parse();
+        if (data === undefined) { output.value = ""; return; }
+        if (mode === "validate") { output.value = JSON.stringify(data, null, 2); return; }
+        output.value = mode === "min" ? JSON.stringify(data) : JSON.stringify(data, null, parseInt(mode, 10));
+      });
+    });
+
+    document.getElementById("sample").onclick = () => {
+      input.value = '{"name":"listen80","tags":["tool","web"],"active":true,"score":98.5}';
+      output.value = ""; msg.textContent = "";
+    };
+    document.getElementById("copy").onclick = () => copyText(output.value);
+    document.getElementById("clear").onclick = () => { input.value = ""; output.value = ""; msg.textContent = ""; };
+  </script>
+</body>
+</html>

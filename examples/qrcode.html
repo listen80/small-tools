@@ -1,86 +1,90 @@
-<!DOCTYPE HTML>
-<html>
-
+<!DOCTYPE html>
+<html lang="zh-CN">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
-  <title>生成二维码</title>
-  <style type="text/css">
-    body {
-      text-align: center;
-    }
-
-    div {
-      padding: 10px;
-      border: 1px rgb(188, 188, 188) solid;
-      width: 256px;
-      height: 256px;
-      margin: 50px auto 20px;
-    }
-
-    #text {
-      font-size: 16px;
-      padding: 4px;
-      width: 256px;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>二维码生成</title>
+  <link rel="stylesheet" href="../assets/common.css" />
 </head>
-
 <body>
-  <div id="qrcode"></div>
-  <p>
-    <input type="text" id="text" />
-  </p>
-  <p>
-    <input type="button" value="生成二维码" id="button" />
-  </p>
-  <script src="//cdn.bootcss.com/jquery/1.9.1/jquery.min.js"></script>
-  <script src="//cdn.bootcss.com/jquery.qrcode/1.0/jquery.qrcode.min.js"></script>
-  <script type="text/javascript">
-    function unicode2uft8(str) {
-      var out = "",
-        len = str.length,
-        i,
-        c
-      for (i = 0; i < len; i++) {
-        c = str.charCodeAt(i)
-        if (c <= 0x007f) {
-          out += str.charAt(i)
-        } else if (c <= 0x07ff) {
-          out += String.fromCharCode(0xC0 | ((c >> 6) & 0x1F))
-          out += String.fromCharCode(0x80 | ((c >> 0) & 0x3F))
-        } else {
-          out += String.fromCharCode(0xE0 | ((c >> 12) & 0x0F))
-          out += String.fromCharCode(0x80 | ((c >> 6) & 0x3F))
-          out += String.fromCharCode(0x80 | ((c >> 0) & 0x3F))
+  <div class="wrap">
+    <div class="crumbs"><a href="../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>二维码生成</h1><span class="sub">输入文本 / 链接，实时生成并下载</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="panel">
+        <div class="form-row">
+          <label>内容</label>
+          <input id="text" class="input" placeholder="输入文本或链接…" />
+        </div>
+        <div class="toolbar">
+          <button id="download" class="btn btn-sm" type="button">下载 PNG</button>
+        </div>
+      </div>
+      <div class="panel" style="text-align:center;">
+        <canvas id="canvas" width="256" height="256" style="max-width:256px;background:#fff;border-radius:8px;"></canvas>
+        <p class="muted" id="tip" style="margin-top:10px;">二维码将在此处生成</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script type="module">
+    import { initShell, toast, debounce } from "../assets/common.js";
+    initShell();
+
+    const text = document.getElementById("text");
+    const canvas = document.getElementById("canvas");
+    const tip = document.getElementById("tip");
+    const SIZE = 256;
+
+    function render() {
+      const value = text.value.trim();
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      if (!value) { tip.textContent = "二维码将在此处生成"; return; }
+      if (typeof qrcode === "undefined") { tip.textContent = "二维码库加载失败，请检查网络后刷新"; return; }
+
+      try {
+        const qr = qrcode(0, "M");
+        // UTF-8 字节模式，保证中文可被正确编码
+        qr.stringToBytes = qr.stringToBytesFuncs["UTF-8"];
+        qr.addData(value);
+        qr.make();
+
+        const count = qr.getModuleCount();
+        const quiet = 2;
+        const total = count + quiet * 2;
+        const cell = SIZE / total;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, SIZE, SIZE);
+        ctx.fillStyle = "#000";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
+            }
+          }
         }
+        tip.textContent = "扫码即可访问";
+      } catch (err) {
+        tip.textContent = "生成失败：" + err.message;
       }
-      return out
     }
 
-    function qrcode() {
-      var text = $("#text").val().trim() || location.href
-      $('#qrcode').empty().qrcode({
-        render: 'canvas',
-        text: unicode2uft8(text),
-        height: 256,
-        width: 256,
-        typeNumber: -1, //计算模式
-        // correctLevel: QRErrorCorrectLevel.M, //纠错等级
-        background: "#ffffff", //背景颜色
-        foreground: "#000000"
-      })
-    }
+    document.getElementById("download").onclick = () => {
+      if (!text.value.trim()) { toast("请先输入内容"); return; }
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "qrcode.png";
+      a.click();
+    };
 
-    $("#button").bind("click", qrcode);
-    $("#text").on('keydown', function (e) {
-      if (e.keyCode === 13) {
-        qrcode()
-      }
-    })
-
-    qrcode()
+    text.addEventListener("input", debounce(render, 200));
+    render();
   </script>
 </body>
-
 </html>

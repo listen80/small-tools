@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>URL 编解码</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>URL 编解码</h1><span class="sub">encodeURIComponent / decodeURIComponent 互转</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>原文 → 编码</h3>
+        <textarea id="in" class="input mono" rows="6" placeholder="输入 URL 或参数…"></textarea>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-sm" data-action="encode" type="button">编码</button>
+          <button class="btn btn-sm" data-action="copy-in" type="button">复制结果</button>
+          <button class="btn btn-sm" data-action="sample" type="button">示例</button>
+          <button class="btn btn-sm" data-action="clear" type="button">清空</button>
+        </div>
+        <textarea id="out" class="input mono" rows="5" style="margin-top:10px;" readonly placeholder="编码结果"></textarea>
+      </div>
+      <div class="panel">
+        <h3>编码 → 解码</h3>
+        <textarea id="in2" class="input mono" rows="6" placeholder="输入已编码的字符串…"></textarea>
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn btn-sm" data-action="decode" type="button">解码</button>
+          <button class="btn btn-sm" data-action="copy-in2" type="button">复制结果</button>
+        </div>
+        <textarea id="out2" class="input mono" rows="5" style="margin-top:10px;" readonly placeholder="解码结果"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, toast } from "../../assets/common.js";
+    initShell();
+
+    document.querySelectorAll("[data-action]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.action;
+        if (act === "encode") {
+          const v = document.getElementById("in").value;
+          document.getElementById("out").value = v ? encodeURIComponent(v) : "";
+        } else if (act === "decode") {
+          const v = document.getElementById("in2").value.trim();
+          try { document.getElementById("out2").value = v ? decodeURIComponent(v) : ""; }
+          catch { toast("解码失败：不是合法的编码字符串"); }
+        } else if (act === "copy-in") copyText(document.getElementById("out").value);
+        else if (act === "copy-in2") copyText(document.getElementById("out2").value);
+        else if (act === "sample") {
+          document.getElementById("in").value = "https://example.com/搜索?关键词=中文&page=2";
+          document.getElementById("in2").value = "https%3A%2F%2Fexample.com%2F%E6%90%9C%E7%B4%A2%3F%E5%85%B3%E9%94%AE%E8%AF%8D%3D%E4%B8%AD%E6%96%87%26page%3D2";
+        } else if (act === "clear") {
+          ["in", "out", "in2", "out2"].forEach((id) => (document.getElementById(id).value = ""));
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,238 +1,128 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>贷款计算器</title>
-  <style type="text/css">
-    :root {
-      --primary-color: #4a6fa5;
-      --secondary-color: #f5f7fa;
-      --border-color: #d1d5db;
-      --text-color: #333;
-      --success-color: #4caf50;
-    }
-
-    body {
-      font-family: 'Microsoft YaHei', sans-serif;
-      background-color: var(--secondary-color);
-      color: var(--text-color);
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
-
-    table {
-      background-color: white;
-      border-collapse: collapse;
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      width: 400px;
-    }
-
-    th,
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    th {
-      background-color: var(--primary-color);
-      color: white;
-      text-align: left;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 8px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      box-sizing: border-box;
-    }
-
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 2px rgba(74, 111, 165, 0.2);
-    }
-
-    ol {
-      margin: 0;
-      line-height: 1.6;
-      max-height: 150px;
-      overflow-y: auto;
-    }
-
-    ol li {
-      padding: 4px 0;
-    }
-
-    #payment,
-    #total,
-    #totalinterest {
-      color: var(--success-color);
-      font-weight: bold;
-    }
-
-    /* 新增样式：优化单选按钮和标签的布局 */
-    input[type="radio"] {
-      width: auto;
-      margin-right: 8px;
-    }
-
-    label {
-      margin-right: 16px;
-    }
-
-    /* 新增样式：优化表格响应式 */
-    @media (max-width: 480px) {
-      table {
-        width: 100%;
-      }
-    }
-
-    /* 新增样式：优化输入框与单位的间距 */
-    td input+span {
-      margin-left: 4px;
-    }
-  </style>
+  <link rel="stylesheet" href="../assets/common.css" />
 </head>
-
 <body>
-  <table>
-    <tr>
-      <th colspan="2">贷款计算器</th>
-    </tr>
-    <tr>
-      <td>贷款总额<span>(万)</span>:</td>
-      <td><input type="number" pattern="\d*" min="1" max="1000" id="amount" oninput="calculate();" />
-      </td>
+  <div class="wrap">
+    <div class="crumbs"><a href="../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>贷款计算器</h1><span class="sub">等额本息 / 等额本金</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
 
-    </tr>
-    <tr>
-      <td>贷款利率<span>(%)</span>:</td>
-      <td><input type="number" pattern="\d*" min="1" max="36" id="apr" oninput="calculate();" /></td>
-    </tr>
-    <tr>
-      <td>贷款期限<span>(月)</span>:</td>
-      <td><input type="number" pattern="\d*" min="1" max="30" id="month" oninput="calculate();" /></td>
-    </tr>
-    <tr>
-      <td>还款方式:</td>
-      <td>
-        <input type="radio" id="type_0" name="type" value="0" checked onchange="calculate();">
-        <label for="type_0">等额本息</label>
-        <input type="radio" id="type_1" name="type" value="1" onchange="calculate();">
-        <label for="type_1">等额本金</label>
-      </td>
-    </tr>
-    <tr>
-      <td>还款总额:</td>
-      <td id="total"></td>
-    </tr>
-    <tr>
-      <td>支付利息:</td>
-      <td id="totalinterest"></td>
-    </tr>
-    <tr>
-      <td>每月还款:</td>
-      <td>
-        <div id="payment"></div>
-      </td>
-    </tr>
-  </table>
-  <script>
-    "use strict";
+    <div class="tool-layout">
+      <div class="panel">
+        <div class="form-row">
+          <label>贷款总额（万）</label>
+          <input id="amount" class="input" type="number" min="1" max="1000" step="1" placeholder="如 100" />
+        </div>
+        <div class="form-row">
+          <label>年利率（%）</label>
+          <input id="apr" class="input" type="number" min="0.1" max="36" step="0.01" placeholder="如 4.2" />
+        </div>
+        <div class="form-row">
+          <label>贷款期限（月）</label>
+          <input id="month" class="input" type="number" min="1" max="360" step="1" placeholder="如 240" />
+        </div>
+        <div class="form-row">
+          <label>还款方式</label>
+          <label class="row"><input type="radio" name="type" value="0" checked /> 等额本息</label>
+          <label class="row"><input type="radio" name="type" value="1" /> 等额本金</label>
+        </div>
+      </div>
 
-    function $(id) {
-      return document.getElementById(id);
+      <div class="panel">
+        <div class="stats">
+          <div class="stat">每月还款<br><b id="payment">—</b></div>
+          <div class="stat">还款总额<br><b id="total">—</b></div>
+          <div class="stat">支付利息<br><b id="totalinterest">—</b></div>
+        </div>
+        <div id="schedule" class="result-box empty" style="min-height:60px;margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell } from "../assets/common.js";
+    initShell();
+
+    const amount = document.getElementById("amount");
+    const apr = document.getElementById("apr");
+    const month = document.getElementById("month");
+    const payment = document.getElementById("payment");
+    const total = document.getElementById("total");
+    const totalinterest = document.getElementById("totalinterest");
+    const schedule = document.getElementById("schedule");
+
+    function save() {
+      try {
+        localStorage.loan_amount = amount.value;
+        localStorage.loan_apr = apr.value;
+        localStorage.loan_month = month.value;
+        localStorage.loan_type = document.querySelector('input[name="type"]:checked').value;
+      } catch {}
     }
 
     function calculate() {
-      var amount = parseFloat($("amount").value),
-        apr = parseFloat($("apr").value),
-        month = parseInt($("month").value),
-        // 修正获取单选按钮值的方式
-        type = document.querySelector('input[name="type"]:checked').value,
-        payment = $("payment"),
-        total = $("total"),
-        totalinterest = $("totalinterest"),
-        principal = amount * 10000,
-        interest = apr / 100 / 12,
-        payments = month;
+      const principal = parseFloat(amount.value) * 10000;
+      const interest = parseFloat(apr.value) / 100 / 12;
+      const payments = parseInt(month.value, 10);
+      const type = document.querySelector('input[name="type"]:checked').value;
 
-      // 检查输入是否有效
       if (isNaN(principal) || isNaN(interest) || isNaN(payments) || principal <= 0 || interest <= 0 || payments <= 0) {
-        payment.innerHTML = "";
-        total.innerHTML = "";
-        totalinterest.innerHTML = "";
+        payment.textContent = total.textContent = totalinterest.textContent = "—";
+        schedule.textContent = "请输入有效的贷款金额、利率与期限";
         return;
       }
-      save(amount, apr, month, type);
-      if (type === '0') {
-        // 等额本息计算
-        var x = Math.pow(1 + interest, payments);
-        var monthly = (principal * x * interest) / (x - 1);
-        payment.innerHTML = monthly.toFixed(2);
-        total.innerHTML = (monthly * payments).toFixed(2);
-        totalinterest.innerHTML = ((monthly * payments) - principal).toFixed(2);
-      }
-      if (type === '1') {
-        // 等额本金计算
-        var monthlyPrincipal = principal / payments;
-        var totalInterest = 0;
-        let paymentList = [];
+      save();
+
+      if (type === "0") {
+        // 等额本息
+        const x = Math.pow(1 + interest, payments);
+        const monthly = (principal * x * interest) / (x - 1);
+        payment.textContent = monthly.toFixed(2) + " 元";
+        total.textContent = (monthly * payments).toFixed(2) + " 元";
+        totalinterest.textContent = ((monthly * payments) - principal).toFixed(2) + " 元";
+        schedule.textContent = "每月还款金额固定。";
+      } else {
+        // 等额本金
+        const monthlyPrincipal = principal / payments;
+        let totalInterest = 0;
+        const list = [];
         for (let i = 1; i <= payments; i++) {
-          let monthlyInterest = (principal - monthlyPrincipal * (i - 1)) * interest;
-          let monthlyPayment = monthlyPrincipal + monthlyInterest;
+          const monthlyInterest = (principal - monthlyPrincipal * (i - 1)) * interest;
+          const monthlyPayment = monthlyPrincipal + monthlyInterest;
           totalInterest += monthlyInterest;
-          paymentList.push(`<li>${monthlyPayment.toFixed(2)}</li>`);
+          list.push(`第 ${i} 期：${monthlyPayment.toFixed(2)} 元`);
         }
-        totalinterest.innerHTML = totalInterest.toFixed(2);
-        total.innerHTML = (totalInterest + principal).toFixed(2);
-        payment.innerHTML = `<ol>${paymentList.join('')}</ol>`;
+        payment.textContent = (monthlyPrincipal + principal * interest).toFixed(2) + " 元（首月）";
+        total.textContent = (totalInterest + principal).toFixed(2) + " 元";
+        totalinterest.textContent = totalInterest.toFixed(2) + " 元";
+        schedule.textContent = list.join("\n");
       }
     }
 
-    function save(amount, apr, month, type) {
-      if (window.localStorage) {
-        localStorage.loan_amount = amount;
-        localStorage.loan_apr = apr;
-        localStorage.loan_month = month;
-        localStorage.loan_type = type;
-      }
-    }
+    [amount, apr, month].forEach((el) => el.addEventListener("input", calculate));
+    document.querySelectorAll('input[name="type"]').forEach((el) => el.addEventListener("change", calculate));
 
-    window.onload = function () {
-      if (location.search) {
-        var data = location.search.substr(1).split('&')
-        $("amount").value = data[0] || 0
-        $("apr").value = data[1] || 0
-        $("month").value = data[2] || 0
-        // 修正从URL参数设置单选按钮选中状态
-        if (data[3]) {
-          document.querySelector(`input[name="type"][value="${data[3]}"]`).checked = true;
-        }
-        calculate()
-      } else if (window.localStorage && localStorage.loan_amount) {
-        $("amount").value = localStorage.loan_amount;
-        $("apr").value = localStorage.loan_apr;
-        $("month").value = localStorage.loan_month;
-        // 修正从localStorage设置单选按钮选中状态
-        if (localStorage.loan_type) {
-          document.querySelector(`input[name="type"][value="${localStorage.loan_type}"]`).checked = true;
-        }
-        calculate()
+    // 回填：URL 参数优先，其次 localStorage
+    window.addEventListener("load", () => {
+      const data = location.search.substr(1).split("&");
+      if (data[0]) {
+        amount.value = data[0]; apr.value = data[1]; month.value = data[2];
+        if (data[3]) document.querySelector(`input[name="type"][value="${data[3]}"]`).checked = true;
+      } else if (localStorage.loan_amount) {
+        amount.value = localStorage.loan_amount;
+        apr.value = localStorage.loan_apr;
+        month.value = localStorage.loan_month;
+        if (localStorage.loan_type) document.querySelector(`input[name="type"][value="${localStorage.loan_type}"]`).checked = true;
       }
-    }
+      calculate();
+    });
   </script>
 </body>
-
 </html>

@@ -1,97 +1,57 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>简繁转换</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
 </head>
-
 <body>
-  <table bordercolor="#6699cc" cellspacing="0" cellpadding="0" width="700" align="center" border="1">
-    <tbody>
-      <tr>
-        <td valign="top" bgcolor="#6699cc">
-          <p align="center">
-            <font color="#ffffff"><strong>汉字简体繁体转换</strong></font>
-          </p>
-        </td>
-      </tr>
-      <tr>
-        <td valign="top" align="center">
-          <div>
-            <br>
-            <input onclick="convert(0)" type="button" value="转化为简体">
-            <input onclick="convert(1)" type="button" value="转化为繁体">
-            <input onclick="convert(2)" type="button" value="转化为QQ繁体">
-            <br>
-            <br>
-            <textarea id="txt" rows="15" cols="80" value=""></textarea>
-            <br>
-            <br>
-            <input onclick="copy(txt.value)" type="button" value="复 制">
-            <br>
-            <br>
-          </div>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>简繁转换</h1><span class="sub">简体 / 繁体 / 个性繁体互转</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="toolbar">
+        <button class="btn btn-sm" type="button" data-convert="simp">转简体</button>
+        <button class="btn btn-sm" type="button" data-convert="trad">转繁体</button>
+        <button class="btn btn-sm" type="button" data-convert="qq">转个性繁体</button>
+        <span class="spacer"></span>
+        <button class="btn btn-sm" id="copy" type="button">复制结果</button>
+        <button class="btn btn-sm" id="clear" type="button">清空</button>
+      </div>
+      <div class="panel">
+        <textarea id="txt" class="input" rows="14" placeholder="输入或粘贴中文…"></textarea>
+      </div>
+    </div>
+  </div>
+
   <script src="str.js"></script>
-  <script>
-    function copy(str) {
-      function c(e) {
-        e.clipboardData.setData('text/plain', str);
-        e.preventDefault();
-      }
-      document.addEventListener('copy', c);
-      document.execCommand("copy");
-      document.removeEventListener('copy', c);
-    }
+  <script type="module">
+    import { initShell, copyText, toast } from "../../assets/common.js";
+    initShell();
 
-    function findInStr(transferStr, str, char) {
-      var index = str.indexOf(char);
-      if (~index) {
-        return transferStr.charAt(index);
-      }
-    }
+    const txt = document.getElementById("txt");
 
-    function traditionalized(cc) {
-      var str = '', char;
-      for (var i = 0; i < cc.length; i++) {
-        char = cc.charAt(i);
-        str += findInStr(ftPYStr, simpPYStr, char) || findInStr(ftPYStr, qqPYStr, char) || char;
-      }
-      return str;
+    function findInStr(from, to, char) {
+      const i = from.indexOf(char);
+      return ~i ? to.charAt(i) : undefined;
     }
+    const toSimp = (cc) => [...cc].map((c) => findInStr(ftPYStr, simpPYStr, c) || findInStr(qqPYStr, simpPYStr, c) || c).join("");
+    const toTrad = (cc) => [...cc].map((c) => findInStr(simpPYStr, ftPYStr, c) || findInStr(qqPYStr, ftPYStr, c) || c).join("");
+    const toQq = (cc) => [...cc].map((c) => findInStr(ftPYStr, qqPYStr, c) || findInStr(simpPYStr, qqPYStr, c) || c).join("");
 
-    function simplized(cc) {
-      var str = '', char;
-      for (var i = 0; i < cc.length; i++) {
-        char = cc.charAt(i);
-        str += findInStr(simpPYStr, ftPYStr, char) || findInStr(simpPYStr, qqPYStr, char) || char;
-      }
-      return str;
-    }
-
-    function qqlized(cc) {
-      var str = '', char;
-      for (var i = 0; i < cc.length; i++) {
-        char = cc.charAt(i);
-        str += findInStr(qqPYStr, ftPYStr, char) || findInStr(qqPYStr, simpPYStr, char) || char;
-      }
-      return str;
-    }
-
-    function convert(nOption) {
-      if (nOption == 0)
-        txt.value = simplized(txt.value); //转换成简体
-      else if (nOption == 1)
-        txt.value = traditionalized(txt.value); //转换成繁体
-      else if (nOption == 2)
-        txt.value = qqlized(txt.value); //转换成qq个性繁体
-    }
+    document.querySelectorAll("[data-convert]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.convert;
+        txt.value = mode === "simp" ? toSimp(txt.value) : mode === "trad" ? toTrad(txt.value) : toQq(txt.value);
+      });
+    });
+    document.getElementById("copy").onclick = () => copyText(txt.value);
+    document.getElementById("clear").onclick = () => { txt.value = ""; };
   </script>
 </body>
-
 </html>

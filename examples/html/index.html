@@ -1,57 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>html2md</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML 转 Markdown</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
 </head>
-
 <body>
-     <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f5f5f5;
-        }
-        .container {
-            display: flex;
-            gap: 20px;
-            height: calc(100vh - 40px);
-        }
-        textarea {
-            flex: 1;
-            padding: 15px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
-            resize: none;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            transition: border-color 0.3s;
-        }
-        textarea:focus {
-            outline: none;
-            border-color: #4a90e2;
-        }
-    </style>
-
-    <!-- 修改文本域容器结构 -->
-    <div class="container">
-        <textarea name="" id="html" placeholder="请输入 HTML 内容"></textarea>
-        <textarea name="" id="markdown" placeholder="转换后的 Markdown 内容将显示在这里" readonly></textarea>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>HTML 转 Markdown</h1><span class="sub">粘贴 HTML，实时转换为 Markdown</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
     </div>
-    <script src="html2md.js"></script>
-    <script>
-    // 添加样式标签，实现左右布局
-    const htmlTextarea = document.getElementById('html');
-    const markdownTextarea = document.getElementById('markdown');
-    htmlTextarea.addEventListener('input', () => {
-        const html = htmlTextarea.value;
-        const markdown = html2md(html);
-        markdownTextarea.value = markdown;
-    });
-    </script>
-</body>
 
+    <div class="tool-layout">
+      <div class="toolbar">
+        <button class="btn btn-sm" id="copyOut" type="button">复制结果</button>
+        <button class="btn btn-sm" id="clear" type="button">清空</button>
+        <button class="btn btn-sm" id="sample" type="button">示例</button>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>HTML</h3>
+          <textarea id="html" class="input mono" rows="16" placeholder="粘贴 HTML 代码…"></textarea>
+        </div>
+        <div class="panel">
+          <h3>Markdown</h3>
+          <textarea id="markdown" class="input mono" rows="16" readonly placeholder="转换结果…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="html2md.js"></script>
+  <script type="module">
+    import { initShell, copyText, debounce } from "../../assets/common.js";
+    initShell();
+
+    const htmlEl = document.getElementById("html");
+    const mdEl = document.getElementById("markdown");
+    const SAMPLE = '<h1>标题</h1><p>这是一段 <strong>加粗</strong> 文字。</p><ul><li>苹果</li><li>香蕉</li></ul><a href="https://example.com">链接</a>';
+
+    function convert() {
+      mdEl.value = html2md(htmlEl.value);
+    }
+    htmlEl.addEventListener("input", debounce(convert));
+
+    document.getElementById("copyOut").onclick = () => copyText(mdEl.value);
+    document.getElementById("clear").onclick = () => { htmlEl.value = ""; mdEl.value = ""; };
+    document.getElementById("sample").onclick = () => { htmlEl.value = SAMPLE; convert(); };
+
+    convert();
+  </script>
+</body>
 </html>

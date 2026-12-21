@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UUID 生成</title>
+  <link rel="stylesheet" href="../../assets/common.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="crumbs"><a href="../../">← 返回首页</a></div>
+    <div class="topbar">
+      <div class="brand"><h1>UUID 生成</h1><span class="sub">批量生成 RFC 4122 v4 UUID</span></div>
+      <div class="topbar-actions"><button id="themeBtn" class="btn" type="button">🌙</button></div>
+    </div>
+
+    <div class="tool-layout">
+      <div class="toolbar">
+        <label class="row">数量
+          <input id="count" class="input mono" type="number" min="1" max="100" value="10" style="max-width:100px;" />
+        </label>
+        <label class="row"><input type="checkbox" id="upper" /> 大写</label>
+        <label class="row"><input type="checkbox" id="noDash" /> 去掉横线</label>
+        <span class="spacer"></span>
+        <button id="gen" class="btn btn-sm btn-primary" type="button">生成</button>
+        <button id="copy" class="btn btn-sm" type="button">复制全部</button>
+      </div>
+      <div class="panel">
+        <textarea id="out" class="input mono" rows="14" readonly placeholder="UUID 列表…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initShell, copyText, toast } from "../../assets/common.js";
+    initShell();
+
+    function uuid() {
+      if (crypto.randomUUID) return crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === "x" ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    function generate() {
+      const n = Math.min(100, Math.max(1, parseInt(document.getElementById("count").value, 10) || 10));
+      const upper = document.getElementById("upper").checked;
+      const noDash = document.getElementById("noDash").checked;
+      const list = Array.from({ length: n }, () => {
+        let v = uuid();
+        if (noDash) v = v.replace(/-/g, "");
+        return upper ? v.toUpperCase() : v;
+      });
+      document.getElementById("out").value = list.join("\n");
+    }
+
+    document.getElementById("gen").onclick = generate;
+    document.getElementById("copy").onclick = () => {
+      if (!document.getElementById("out").value) { toast("请先生成"); return; }
+      copyText(document.getElementById("out").value);
+    };
+    generate();
+  </script>
+</body>
+</html>
