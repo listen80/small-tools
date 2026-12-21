@@ -18,3 +18,5 @@
 ## 运行
 
 纯静态页面，用任意静态服务打开 `examples/` 即可；GitHub Pages 下访问 `/small-tools/examples/<工具>/`。
+
+升级规划见 [PLAN.md](PLAN.md)。
