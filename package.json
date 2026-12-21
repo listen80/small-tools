@@ -1,20 +1,16 @@
 {
   "name": "small-tools",
   "version": "1.0.0",
-  "description": "\"# small-tools\"",
-  "main": "index.js",
+  "description": "一组纯前端小工具集合：Markdown 预览、HTML 转 Markdown、简繁转换、状态码/ASCII 查询、贷款计算、二维码、图片转 Base64",
   "directories": {
     "example": "examples"
   },
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "author": "listen80",
+  "license": "ISC",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/listen80/small-tools.git"
   },
-  "author": "",
-  "license": "ISC",
   "bugs": {
     "url": "https://github.com/listen80/small-tools/issues"
   },
