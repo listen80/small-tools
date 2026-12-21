@@ -15,17 +15,21 @@
     </div>
 
     <div class="tool-layout">
-      <div class="toolbar">
-        <label class="row">数量
-          <input id="count" class="input mono" type="number" min="1" max="100" value="10" style="max-width:100px;" />
-        </label>
-        <label class="row"><input type="checkbox" id="upper" /> 大写</label>
-        <label class="row"><input type="checkbox" id="noDash" /> 去掉横线</label>
-        <span class="spacer"></span>
-        <button id="gen" class="btn btn-sm btn-primary" type="button">生成</button>
-        <button id="copy" class="btn btn-sm" type="button">复制全部</button>
+      <div class="panel">
+        <h3>生成选项</h3>
+        <div class="toolbar">
+          <label class="row">数量
+            <input id="count" class="input mono" type="number" min="1" max="100" value="10" style="max-width:100px;" />
+          </label>
+          <label class="row"><input type="checkbox" id="upper" /> 大写</label>
+          <label class="row"><input type="checkbox" id="noDash" /> 去掉横线</label>
+          <span class="spacer"></span>
+          <button id="gen" class="btn btn-sm btn-primary" type="button">生成</button>
+          <button id="copy" class="btn btn-sm" type="button">复制全部</button>
+        </div>
       </div>
       <div class="panel">
+        <h3>UUID 列表</h3>
         <textarea id="out" class="input mono" rows="14" readonly placeholder="UUID 列表…"></textarea>
       </div>
     </div>

@@ -74,8 +74,13 @@ body {
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 13px; color: var(--muted); }
 .form-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.form-row label { flex: 0 0 96px; font-size: 14px; color: var(--muted); }
+.form-row > label { flex: 0 0 96px; font-size: 14px; color: var(--muted); }
 .form-row .input { max-width: 320px; }
+@media (max-width: 600px) {
+  .form-row { flex-direction: column; align-items: stretch; gap: 6px; }
+  .form-row > label { flex: none; }
+  .form-row .input { max-width: 100%; }
+}
 
 .input,
 textarea.input,
@@ -93,8 +98,22 @@ select.input {
 textarea.input { resize: vertical; min-height: 120px; }
 textarea.input.mono, .input.mono { font-family: var(--mono); font-size: 13px; }
 
-.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 4px; }
 .toolbar .spacer { flex: 1; }
+
+/* 面板标题 */
+.panel > h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+
+/* 数据表格（查询参考类页面） */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th,
+.data-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+.data-table th { color: var(--muted); font-weight: 600; background: var(--primary-soft); white-space: nowrap; }
+.data-table tbody tr:hover { background: var(--primary-soft); }
+@media (max-width: 600px) {
+  .data-table { font-size: 12px; }
+  .data-table th, .data-table td { padding: 6px 8px; }
+}
 
 /* ===== 面板 / 网格 ===== */
 .panel {
@@ -188,3 +207,6 @@ textarea.input.mono, .input.mono { font-family: var(--mono); font-size: 13px; }
 
 .muted { color: var(--muted); }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.row input[type="number"],
+.row input[type="text"],
+.row input[type="password"] { flex: 1 1 90px; min-width: 0; }

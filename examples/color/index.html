@@ -15,16 +15,19 @@
     </div>
 
     <div class="tool-layout">
-      <div class="panel" style="display:flex;align-items:center;gap:16px;">
-        <div id="swatch" style="width:72px;height:72px;border-radius:10px;border:1px solid var(--border);background:#1976d2;"></div>
-        <div class="stats">
-          <div class="stat">HEX<br><b id="hexView">#1976D2</b></div>
-          <div class="stat">RGB<br><b id="rgbView">25, 118, 210</b></div>
-          <div class="stat">HSL<br><b id="hslView">210°, 78%, 46%</b></div>
+      <div class="panel">
+        <h3>颜色预览</h3>
+        <div class="row" style="align-items:center;gap:16px;">
+          <div id="swatch" style="width:72px;height:72px;border-radius:10px;border:1px solid var(--border);background:#1976d2;flex:none;"></div>
+          <div class="stats">
+            <div class="stat">HEX<br><b id="hexView">#1976D2</b></div>
+            <div class="stat">RGB<br><b id="rgbView">25, 118, 210</b></div>
+            <div class="stat">HSL<br><b id="hslView">210°, 78%, 46%</b></div>
+          </div>
         </div>
       </div>
 
-      <div class="grid-3" style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
+      <div class="grid">
         <div class="panel">
           <h3>HEX</h3>
           <input id="hex" class="input mono" value="#1976D2" placeholder="#RRGGBB" />

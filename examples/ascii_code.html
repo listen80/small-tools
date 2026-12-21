@@ -15,7 +15,8 @@
     </div>
 
     <div class="tool-layout">
-      <div class="panel" style="margin-bottom:16px;">
+      <div class="panel">
+        <h3>双向互查</h3>
         <div class="form-row">
           <label>输入字符</label>
           <input id="charIn" class="input" placeholder="如 A" maxlength="1" />
@@ -24,11 +25,12 @@
           <label>输入码值</label>
           <input id="codeIn" class="input" type="number" min="0" max="127" placeholder="如 65" />
         </div>
-        <div id="lookupResult" class="result-box muted" style="margin-top:10px;">在上方输入字符或码值即可互查</div>
+        <div id="lookupResult" class="result-box muted">在上方输入字符或码值即可互查</div>
       </div>
 
       <div class="panel">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <h3>可打印字符（32–126）</h3>
+        <table class="data-table">
           <thead><tr><th>码值</th><th>字符</th><th>码值</th><th>字符</th><th>码值</th><th>字符</th><th>码值</th><th>字符</th></tr></thead>
           <tbody id="grid"></tbody>
         </table>

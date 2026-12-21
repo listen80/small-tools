@@ -22,13 +22,15 @@
     <div class="tool-layout">
       <!-- 图片转 Base64 -->
       <div id="pane-image">
-        <div class="panel" style="margin-bottom:16px;">
+        <div class="panel">
+          <h3>选择图片</h3>
           <div id="drop" class="result-box empty" style="min-height:160px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
             拖拽图片到这里，或点击选择文件
           </div>
           <input id="file" type="file" accept="image/*" hidden />
         </div>
         <div class="panel">
+          <h3>Base64 结果</h3>
           <div class="toolbar" style="margin-bottom:10px;">
             <button id="copyImg" class="btn btn-sm" type="button">复制 Base64</button>
             <button id="clearImg" class="btn btn-sm" type="button">清空</button>

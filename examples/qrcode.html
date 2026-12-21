@@ -16,17 +16,21 @@
 
     <div class="tool-layout">
       <div class="panel">
+        <h3>内容</h3>
         <div class="form-row">
-          <label>内容</label>
+          <label>文本 / 链接</label>
           <input id="text" class="input" placeholder="输入文本或链接…" />
         </div>
         <div class="toolbar">
           <button id="download" class="btn btn-sm" type="button">下载 PNG</button>
         </div>
       </div>
-      <div class="panel" style="text-align:center;">
+      <div class="panel">
+        <h3>二维码</h3>
+        <div style="text-align:center;">
         <canvas id="canvas" width="256" height="256" style="max-width:256px;background:#fff;border-radius:8px;"></canvas>
         <p class="muted" id="tip" style="margin-top:10px;">二维码将在此处生成</p>
+        </div>
       </div>
     </div>
   </div>
