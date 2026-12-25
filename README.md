@@ -2,6 +2,10 @@
 
 一组纯前端小工具集合，无框架、无构建步骤、数据不出浏览器。根目录 `index.html` 为工具聚合首页，按「大类 → 小类」分组渲染；工具清单集中登记在 `assets/tools.js`，新增工具只需登记配置 + 增加页面。
 
+## 预览
+
+<https://listen80.github.io/small-tools/>
+
 ## 技术约定
 
 - 原生 DOM + ES Module，不引入前端框架
